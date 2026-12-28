@@ -4,8 +4,8 @@
    BASALT_LOCALES shape. The page's inline script lists them in
    BASALT_LOCALE_FILES: the name shown in the language menu and the file
    to load. Only the language in use is loaded: the one stored in
-   localStorage under basalt-lang, else the browser's language when a
-   file exists for it, else English. Its dictionary is written with
+   localStorage under basalt-lang, else Simplified Chinese (the
+   browser's language is not consulted). Its dictionary is written with
    document.write during parsing, so it runs before the deferred scripts
    and DOMContentLoaded. BTI18N reads the dictionary when it is asked, so
    it works before the dictionary has arrived.
@@ -42,8 +42,7 @@
   // right-to-left languages: <html dir> follows the language, and the page's stylesheet mirrors its layout under [dir="rtl"]
   var rtl = { ar: true };
   var stored = localStorage.getItem('basalt-lang');
-  var browser = (navigator.language || '').toLowerCase().split('-')[0];
-  var lang = files[stored] ? stored : files[browser] ? browser : 'en';
+  var lang = files[stored] ? stored : 'zh';
   var listeners = [];
   var pick = 0;   // the latest setLang call; a load that finishes after a newer pick is dropped
 

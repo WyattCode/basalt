@@ -162,7 +162,7 @@ function loadLoader({ stored, language, hold = false, missing = [] } = {}) {
   ctx.titleEl = titleEl;
   return ctx;
 }
-const { BTI18N } = loadLoader({ language: "de-DE" });   // no dictionary for the browser language: English
+const { BTI18N } = loadLoader({ stored: "en" });
 assert.equal(BTI18N.lang, "en");
 assert.equal(BTI18N.tag, "en-US");
 assert.equal(BTI18N.t("hero.decode"), "Decode");
@@ -177,7 +177,7 @@ assert.equal(BTI18N.t("ui.seconds", { n: 5 }), "5 s");
 assert.equal(BTI18N.t("no.such.key"), "no.such.key");
 
 // static labels: data-i18n text and data-i18n-title attribute were applied on load
-const ctx2 = loadLoader();
+const ctx2 = loadLoader({ stored: "en" });
 assert.equal(ctx2.textEl.textContent, "Decode");
 assert.equal(ctx2.titleEl.attrs.title, "Pricing and totals");
 
@@ -192,41 +192,25 @@ for (const f of ["index.html"]) {
   assert.ok(src.indexOf('<script defer src="web/topbar.js"></script>') > at("i18n"), `${f}: topbar.js must follow the loader`);
 }
 
-// selection order: stored choice, else browser language with a dictionary, else English
+// selection order: the stored choice, else Simplified Chinese
 for (const [opts, lang, tag] of [
   [{ stored: "es", language: "en-US" }, "es", "es-ES"],
   [{ stored: "ar", language: "en-US" }, "ar", "ar-u-nu-latn"],
-  [{ language: "ar-SA" }, "ar", "ar-u-nu-latn"],
-  [{ language: "ar" }, "ar", "ar-u-nu-latn"],
   [{ stored: "fr", language: "en-US" }, "fr", "fr-FR"],
   [{ stored: "hu", language: "en-US" }, "hu", "hu-HU"],
-  [{ language: "hu-HU" }, "hu", "hu-HU"],
   [{ stored: "it", language: "en-US" }, "it", "it-IT"],
   [{ stored: "ko", language: "en-US" }, "ko", "ko-KR"],
   [{ stored: "ru", language: "en-US" }, "ru", "ru-RU"],
   [{ stored: "zh", language: "en-US" }, "zh", "zh-CN"],
   [{ stored: "tr", language: "en-US" }, "tr", "tr-TR"],
-  [{ language: "tr-TR" }, "tr", "tr-TR"],
-  [{ language: "tr" }, "tr", "tr-TR"],
-  [{ language: "zh-CN" }, "zh", "zh-CN"],
-  [{ language: "zh" }, "zh", "zh-CN"],
-  [{ stored: "en", language: "es-ES" }, "en", "en-US"],
-  [{ language: "es-MX" }, "es", "es-ES"],
-  [{ language: "es" }, "es", "es-ES"],
-  [{ language: "fr-FR" }, "fr", "fr-FR"],
-  [{ language: "fr-CA" }, "fr", "fr-FR"],
-  [{ language: "fr" }, "fr", "fr-FR"],
-  [{ language: "it-IT" }, "it", "it-IT"],
-  [{ language: "it-CH" }, "it", "it-IT"],
-  [{ language: "it" }, "it", "it-IT"],
-  [{ language: "ko-KR" }, "ko", "ko-KR"],
-  [{ language: "ko" }, "ko", "ko-KR"],
-  [{ language: "ru-RU" }, "ru", "ru-RU"],
-  [{ language: "ru" }, "ru", "ru-RU"],
-  [{ language: "en-GB" }, "en", "en-US"],
-  [{ language: "de-DE" }, "en", "en-US"],
-  [{ stored: "xx", language: "es-MX" }, "es", "es-ES"],
-  [{}, "en", "en-US"],
+  [{ stored: "en", language: "en-US" }, "en", "en-US"],
+  // nothing stored, or a stored code with no dictionary: Chinese, whatever the browser says
+  [{ language: "en-US" }, "zh", "zh-CN"],
+  [{ language: "es-ES" }, "zh", "zh-CN"],
+  [{ language: "de-DE" }, "zh", "zh-CN"],
+  [{ language: "ar-SA" }, "zh", "zh-CN"],
+  [{}, "zh", "zh-CN"],
+  [{ stored: "xx", language: "es-MX" }, "zh", "zh-CN"],
 ]) {
   const picked = loadLoader(opts);
   assert.equal(picked.BTI18N.lang, lang, JSON.stringify(opts));
@@ -234,48 +218,48 @@ for (const [opts, lang, tag] of [
   assert.equal(picked.document.documentElement.lang, lang);
   assert.equal(picked.document.documentElement.dir, lang === "ar" ? "rtl" : "ltr", `dir for ${lang}`);
 }
-const spanish = loadLoader({ language: "es-MX" });
+const spanish = loadLoader({ stored: "es" });
 assert.equal(spanish.BTI18N.t("totals.tip", { generating: "G", reading: "R", reused: "U", prompt: "P", since: "S" }),
   "Desde S: P tokens de prompt (U reusados), R leyendo, G generando");
 assert.equal(spanish.BTI18N.stateLabel("queued"), "En cola");
 assert.equal(spanish.titleEl.attrs.title, "Precios y totales");
-const russian = loadLoader({ language: "ru-RU" });
+const russian = loadLoader({ stored: "ru" });
 assert.equal(russian.BTI18N.t("totals.tip", { generating: "G", reading: "R", reused: "U", prompt: "P", since: "S" }),
   "С S: P промпт-токенов (U из кеша), R чтение, G генерация");
 assert.equal(russian.BTI18N.stateLabel("queued"), "Очередь");
 assert.equal(russian.titleEl.attrs.title, "Цены и итоги");
-const chinese = loadLoader({ language: "zh-CN" });
+const chinese = loadLoader({ stored: "zh" });
 assert.equal(chinese.BTI18N.t("totals.tip", { generating: "G", reading: "R", reused: "U", prompt: "P", since: "S" }),
   "自 S 起：P 提示词 token（U 复用），读取 R，生成 G");
 assert.equal(chinese.BTI18N.stateLabel("queued"), "排队");
 assert.equal(chinese.titleEl.attrs.title, "定价与总计");
-const italian = loadLoader({ language: "it-IT" });
+const italian = loadLoader({ stored: "it" });
 assert.equal(italian.BTI18N.t("totals.tip", { generating: "G", reading: "R", reused: "U", prompt: "P", since: "S" }),
   "Dal S: P token di prompt (U riutilizzati), R in lettura, G in generazione");
 assert.equal(italian.BTI18N.stateLabel("queued"), "In coda");
 assert.equal(italian.titleEl.attrs.title, "Prezzi e totali");
-const turkish = loadLoader({ language: "tr-TR" });
+const turkish = loadLoader({ stored: "tr" });
 assert.equal(turkish.BTI18N.t("totals.tip", { generating: "G", reading: "R", reused: "U", prompt: "P", since: "S" }),
   "S tarihinden beri: P prompt token (U yeniden kullanıldı), R okuma, G üretim");
 assert.equal(turkish.BTI18N.stateLabel("queued"), "Kuyrukta");
 assert.equal(turkish.titleEl.attrs.title, "Fiyatlandırma ve toplamlar");
 assert.equal(turkish.BTI18N.t("roles.user"), "Kullanıcı");
 assert.equal(turkish.BTI18N.t("roles.assistant"), "Asistan");
-const korean = loadLoader({ language: "ko-KR" });
+const korean = loadLoader({ stored: "ko" });
 assert.equal(korean.BTI18N.t("totals.tip", { generating: "G", reading: "R", reused: "U", prompt: "P", since: "S" }),
   "S부터: 프롬프트 P 토큰 (캐시 재사용 U), 읽기 R, 생성 G");
 assert.equal(korean.BTI18N.stateLabel("queued"), "대기 중");
 assert.equal(korean.titleEl.attrs.title, "가격 및 누계");
 assert.equal(korean.BTI18N.t("roles.user"), "사용자");
 assert.equal(korean.BTI18N.t("roles.assistant"), "어시스턴트");
-const arabic = loadLoader({ language: "ar-SA" });
+const arabic = loadLoader({ stored: "ar" });
 assert.equal(arabic.BTI18N.t("totals.tip", { generating: "G", reading: "R", reused: "U", prompt: "P", since: "S" }),
   "منذ S: P توكن برومبت (U منها من الكاش)، R قراءة، G توليد");
 assert.equal(arabic.BTI18N.stateLabel("queued"), "في الانتظار");
 assert.equal(arabic.titleEl.attrs.title, "الأسعار والإجماليات");
 assert.equal(arabic.BTI18N.t("roles.user"), "المستخدم");
 assert.equal(arabic.BTI18N.num(1234567), "1,234,567");   // Latin digits, so figures read the same as the English console
-const french = loadLoader({ language: "fr-FR" });
+const french = loadLoader({ stored: "fr" });
 assert.equal(french.BTI18N.t("totals.tip", { generating: "G", reading: "R", reused: "U", prompt: "P", since: "S" }),
   "Depuis S : P tokens de prompt (U réutilisés), R de lecture, G de génération");
 assert.equal(french.BTI18N.stateLabel("queued"), "En attente");
@@ -297,7 +281,7 @@ for (const f of ["index.html"]) {
 
 // Switching language happens in place: no reload, the stored choice, <html lang>, the data-i18n markup and one signal to subscribers.
 {
-  const ctx = loadLoader({ language: "en-US" });
+  const ctx = loadLoader({ stored: "en" });
   const seen = [];
   const off = ctx.BTI18N.onChange(code => seen.push([code, ctx.BTI18N.t("totals.pricingAndTotals"), ctx.BTI18N.tag]));
   ctx.BTI18N.setLang("es");
@@ -341,7 +325,7 @@ for (const f of ["index.html"]) {
 
 // A right-to-left language switches <html dir> in place, and a left-to-right one switches it back.
 {
-  const ctx = loadLoader({ language: "en-US" });
+  const ctx = loadLoader({ stored: "en" });
   assert.equal(ctx.document.documentElement.dir, "ltr");
   ctx.BTI18N.setLang("ar");
   assert.equal(ctx.document.documentElement.dir, "rtl");
@@ -360,7 +344,7 @@ for (const f of ["index.html"]) {
 
 // A module that draws from its own state redraws in the new language on the signal: the top bar, over the real loader.
 {
-  const ctx = loadLoader({ language: "en-US" });
+  const ctx = loadLoader({ stored: "en" });
   const bar = { innerHTML: "", addEventListener() {}, contains: () => false };
   ctx.document.addEventListener = () => {};
   ctx.document.activeElement = null;
@@ -388,7 +372,7 @@ for (const f of ["index.html"]) {
 
 // Lock screen: submitting the key works initially and after an in-place language switch (no keep-parameter shadowing).
 {
-  const ctx = loadLoader({ language: "en-US" });
+  const ctx = loadLoader({ stored: "en" });
   const sess = {};
   const els = {
     "#key": { value: "", type: "password", focus() {} },
@@ -432,7 +416,7 @@ for (const f of ["index.html"]) {
 }
 
 // Only the language in use loads at start, named by the file list; the others load when picked.
-for (const [opts, code] of [[{ language: "en-US" }, "en"], [{ stored: "ru", language: "en-US" }, "ru"], [{ language: "de-DE" }, "en"], [{ stored: "xx", language: "es-MX" }, "es"]]) {
+for (const [opts, code] of [[{ stored: "en" }, "en"], [{ stored: "ru", language: "en-US" }, "ru"], [{ language: "de-DE" }, "zh"], [{ stored: "xx", language: "es-MX" }, "zh"]]) {
   const ctx = loadLoader(opts);
   assert.deepEqual(ctx.written, [`web/i18n-${code}.js`], JSON.stringify(opts));
   assert.deepEqual(Object.keys(ctx.BASALT_LOCALES), [code], JSON.stringify(opts));
@@ -443,7 +427,7 @@ for (const [opts, code] of [[{ language: "en-US" }, "en"], [{ stored: "ru", lang
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.BTI18N.names)), Object.fromEntries(codes.map(c => [c, files[c].name])), "names come from the file list");
   assert.equal(ctx.BTI18N.names.hu, "Magyar");
   // the language in use is missing: keys are returned, nothing throws
-  const broken = loadLoader({ language: "hu-HU", missing: ["web/i18n-hu.js"] });
+  const broken = loadLoader({ stored: "hu", missing: ["web/i18n-hu.js"] });
   assert.equal(broken.BTI18N.lang, "hu");
   assert.equal(broken.BTI18N.t("hero.decode"), "hero.decode");
   assert.equal(broken.BTI18N.t("totals.tip", { since: "S" }), "totals.tip");
@@ -453,7 +437,7 @@ for (const [opts, code] of [[{ language: "en-US" }, "en"], [{ stored: "ru", lang
 
 // A pick of a language not loaded yet appends its file and switches when it arrives; a loaded one switches at once.
 {
-  const ctx = loadLoader({ language: "en-US" });
+  const ctx = loadLoader({ stored: "en" });
   const seen = [];
   ctx.BTI18N.onChange(code => seen.push(code));
   ctx.BTI18N.setLang("fr");
@@ -472,7 +456,7 @@ for (const [opts, code] of [[{ language: "en-US" }, "en"], [{ stored: "ru", lang
 
 // Overlapping picks: the last pick wins, whatever order the files arrive in.
 {
-  const ctx = loadLoader({ language: "en-US", hold: true });
+  const ctx = loadLoader({ stored: "en", hold: true });
   ctx.BTI18N.setLang("es");
   ctx.BTI18N.setLang("ru");
   assert.equal(ctx.pending.length, 2);
@@ -482,7 +466,7 @@ for (const [opts, code] of [[{ language: "en-US" }, "en"], [{ stored: "ru", lang
   ctx.settle(ctx.pending[0]);   // es arrives after the newer pick: dropped
   assert.equal(ctx.BTI18N.lang, "ru");
   assert.equal(ctx.saved["basalt-lang"], "ru");
-  const other = loadLoader({ language: "en-US", hold: true });
+  const other = loadLoader({ stored: "en", hold: true });
   other.BTI18N.setLang("es");
   other.BTI18N.setLang("ru");
   other.settle(other.pending[0]);   // es arrives first, ru was picked last
@@ -491,7 +475,7 @@ for (const [opts, code] of [[{ language: "en-US" }, "en"], [{ stored: "ru", lang
   other.settle(other.pending[1]);
   assert.equal(other.BTI18N.lang, "ru");
   // a pick of the language in use after a pending one cancels the pending one
-  const back = loadLoader({ language: "en-US", hold: true });
+  const back = loadLoader({ stored: "en", hold: true });
   back.BTI18N.setLang("it");
   back.BTI18N.setLang("en");
   back.settle(back.pending[0]);
@@ -501,7 +485,7 @@ for (const [opts, code] of [[{ language: "en-US" }, "en"], [{ stored: "ru", lang
 
 // A file that fails to load keeps the language, stores nothing, and the pick can be made again.
 {
-  const ctx = loadLoader({ language: "en-US", hold: true });
+  const ctx = loadLoader({ stored: "en", hold: true });
   ctx.BTI18N.setLang("hu");
   ctx.settle(ctx.pending[0], false);
   assert.equal(ctx.BTI18N.lang, "en");
@@ -516,7 +500,7 @@ for (const [opts, code] of [[{ language: "en-US" }, "en"], [{ stored: "ru", lang
   assert.equal(ctx.BTI18N.t("roles.user"), "Felhasználó");
 }
 {
-  const ctx = loadLoader({ language: "en-US", missing: ["web/i18n-it.js"] });
+  const ctx = loadLoader({ stored: "en", missing: ["web/i18n-it.js"] });
   ctx.BTI18N.setLang("it");   // the file is not there: a load error at once
   assert.equal(ctx.BTI18N.lang, "en");
   assert.equal(ctx.saved["basalt-lang"], undefined);

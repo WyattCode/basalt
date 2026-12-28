@@ -122,7 +122,7 @@ assert.deepEqual(headings.map(h => h.textContent), ["Queue", "Recent requests"])
 vm.runInNewContext(web("i18n-es.js"), enCtx);
 ctx.window.BASALT_LOCALES = enCtx.window.BASALT_LOCALES;
 ctx.navigator = { language: "en" };
-ctx.localStorage = { getItem() {}, setItem() {} };
+ctx.localStorage = { getItem: () => "en", setItem() {} };
 ctx.document.documentElement = {};
 ctx.document.querySelectorAll = sel => sel === "[data-i18n]" ? headings.filter(h => h.key) : [];
 ctx.window.BASALT_LOCALE_FILES = { en: { name: "English", src: "web/i18n-en.js" }, es: { name: "Español", src: "web/i18n-es.js" } };
