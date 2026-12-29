@@ -347,6 +347,7 @@ window.BASALT_LOCALES.tr = {
   "topbar.menu": "Sunucu menüsü",
   "topbar.pages": "Sayfalar",
   "topbar.models": "Modeller",
+  "topbar.adapter": "adaptör",
   "topbar.factGpu": "GPU",
   "topbar.factGpus": "GPU",
   "topbar.factKv": "KV",

@@ -347,6 +347,7 @@ window.BASALT_LOCALES.fr = {
   "topbar.menu": "Menu du serveur",
   "topbar.pages": "Pages",
   "topbar.models": "Modèles",
+  "topbar.adapter": "adaptateur",
   "topbar.factGpu": "GPU",
   "topbar.factGpus": "GPU",
   "topbar.factKv": "KV",

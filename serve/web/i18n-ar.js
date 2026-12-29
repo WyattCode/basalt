@@ -347,6 +347,7 @@ window.BASALT_LOCALES.ar = {
   "topbar.menu": "قائمة الخادم",
   "topbar.pages": "الصفحات",
   "topbar.models": "النماذج",
+  "topbar.adapter": "مهايئ",
   "topbar.factGpu": "GPU",
   "topbar.factGpus": "GPU",
   "topbar.factKv": "KV",

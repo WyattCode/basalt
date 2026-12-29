@@ -347,6 +347,7 @@ window.BASALT_LOCALES.ko = {
   "topbar.menu": "서버 메뉴",
   "topbar.pages": "페이지",
   "topbar.models": "모델",
+  "topbar.adapter": "어댑터",
   "topbar.factGpu": "GPU",
   "topbar.factGpus": "GPU",
   "topbar.factKv": "KV",

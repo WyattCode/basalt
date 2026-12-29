@@ -347,6 +347,7 @@ window.BASALT_LOCALES.zh = {
   "topbar.menu": "服务器菜单",
   "topbar.pages": "页面",
   "topbar.models": "模型",
+  "topbar.adapter": "适配器",
   "topbar.factGpu": "GPU",
   "topbar.factGpus": "GPU",
   "topbar.factKv": "KV",

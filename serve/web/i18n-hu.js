@@ -347,6 +347,7 @@ window.BASALT_LOCALES.hu = {
   "topbar.menu": "Szervermenü",
   "topbar.pages": "Oldalak",
   "topbar.models": "Modellek",
+  "topbar.adapter": "adapter",
   "topbar.factGpu": "GPU",
   "topbar.factGpus": "GPU-k",
   "topbar.factKv": "KV",

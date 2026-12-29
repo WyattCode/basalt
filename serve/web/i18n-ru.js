@@ -347,6 +347,7 @@ window.BASALT_LOCALES.ru = {
   "topbar.menu": "Меню сервера",
   "topbar.pages": "Страницы",
   "topbar.models": "Модели",
+  "topbar.adapter": "адаптер",
   "topbar.factGpu": "GPU",
   "topbar.factGpus": "GPU",
   "topbar.factKv": "KV",
